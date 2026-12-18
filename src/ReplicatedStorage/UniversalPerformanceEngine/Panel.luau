@@ -1,4 +1,3 @@
-local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -52,10 +51,10 @@ function Panel.mount(playerGui, controller, diagnostics)
     })
     local frame = make("Frame", gui, {
         AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12),
-        Size = UDim2.new(1, -24, 0, 376), BackgroundColor3 = colors.background, BorderSizePixel = 0,
+        Size = UDim2.new(1, -24, 0, 430), BackgroundColor3 = colors.background, BorderSizePixel = 0,
         Visible = false,
     })
-    make("UISizeConstraint", frame, { MaxSize = Vector2.new(365, 376) })
+    make("UISizeConstraint", frame, { MaxSize = Vector2.new(365, 430) })
     make("UIStroke", frame, { Color = colors.border, Thickness = 1 })
     corner(frame, 10)
     local toggle
@@ -63,10 +62,14 @@ function Panel.mount(playerGui, controller, diagnostics)
         frame.Visible = open
         toggle.Visible = not open
     end
-    toggle = button(gui, "Profiler", UDim2.fromOffset(82, 32), UDim2.new(1, -12, 0, 12), function() show(true) end)
+    toggle = button(gui, "Profiler", UDim2.fromOffset(82, 32), UDim2.new(1, -12, 0, 12), function()
+        show(true)
+    end)
     toggle.AnchorPoint = Vector2.new(1, 0)
     label(frame, "Performance profiler", UDim2.new(1, -62, 0, 30), UDim2.fromOffset(14, 8), 18)
-    button(frame, "×", UDim2.fromOffset(30, 28), UDim2.new(1, -42, 0, 10), function() show(false) end)
+    button(frame, "×", UDim2.fromOffset(30, 28), UDim2.new(1, -42, 0, 10), function()
+        show(false)
+    end)
     local status = label(frame, "", UDim2.new(1, -28, 0, 22), UDim2.fromOffset(14, 40), 12, colors.accent)
     local metrics = label(frame, "", UDim2.new(1, -28, 0, 84), UDim2.fromOffset(14, 69), 13)
     metrics.TextYAlignment = Enum.TextYAlignment.Top
@@ -79,10 +82,20 @@ function Panel.mount(playerGui, controller, diagnostics)
     mode = button(frame, "Mode", UDim2.new(0.5, -18, 0, 29), UDim2.new(0.5, 4, 0, 158), function()
         controller:SetMode(modes[controller:GetSnapshot().mode] or "Monitor")
     end)
+    local graphicsProfiles = { "Performance", "Balanced", "Realistic", "Cinematic", "Ultra" }
+    local graphics = button(frame, "Graphics", UDim2.new(0.5, -18, 0, 29), UDim2.fromOffset(14, 194), function()
+        local snapshot = controller:GetGraphicsSnapshot()
+        local index = table.find(graphicsProfiles, snapshot.profile) or 2
+        controller:SetGraphicsProfile(graphicsProfiles[index % #graphicsProfiles + 1])
+        controller:SetGraphicsEnabled(true)
+    end)
+    local graphicsToggle = button(frame, "GFX", UDim2.new(0.5, -18, 0, 29), UDim2.new(0.5, 4, 0, 194), function()
+        controller:SetGraphicsEnabled(not controller:GetGraphicsSnapshot().enabled)
+    end)
     local output = make("TextBox", frame, {
         Text = "", PlaceholderText = "Audit and benchmark results", TextEditable = false, ClearTextOnFocus = false,
         MultiLine = true, TextWrapped = true, TextSize = 12, Font = Enum.Font.Code, BackgroundColor3 = colors.surface,
-        BorderSizePixel = 0, Position = UDim2.fromOffset(14, 231), Size = UDim2.new(1, -28, 0, 129),
+        BorderSizePixel = 0, Position = UDim2.fromOffset(14, 303), Size = UDim2.new(1, -28, 0, 113),
         TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = colors.secondary,
     })
     corner(output, 6)
@@ -93,13 +106,13 @@ function Panel.mount(playerGui, controller, diagnostics)
         end)
     end
     local tab, lastReport, lastResult = "Audit", nil, nil
-    button(frame, "Run audit", UDim2.new(0.5, -18, 0, 29), UDim2.fromOffset(14, 194), function()
+    button(frame, "Run audit", UDim2.new(0.5, -18, 0, 29), UDim2.fromOffset(14, 230), function()
         tab, lastReport = "Audit", nil
         output.Text = "Scanning loaded instances…"
         controller:StartAudit()
     end)
     if diagnostics then
-        button(frame, "Run A/B benchmark", UDim2.new(0.5, -18, 0, 29), UDim2.new(0.5, 4, 0, 194), function()
+        button(frame, "Run A/B benchmark", UDim2.new(0.5, -18, 0, 29), UDim2.new(0.5, 4, 0, 230), function()
             tab, lastResult = "Benchmark", nil
             local accepted = diagnostics.start({ scenario = "Particles" })
             output.Text = if accepted then "Starting benchmark…" else "Benchmark already in progress"
@@ -118,10 +131,13 @@ function Panel.mount(playerGui, controller, diagnostics)
         end
         age = 0
         local s = controller:GetSnapshot()
-        status.Text = ("%s  ·  %s  ·  %d FPS target%s"):format(s.mode, s.profile, s.targetFPS, if s.fallback then "  ·  fallback" else "")
+        local graphicsSnapshot = s.graphics or controller:GetGraphicsSnapshot()
+        status.Text = ("%s  ·  %s  ·  %d FPS target  ·  GFX %s%s"):format(s.mode, s.profile, s.targetFPS, graphicsSnapshot.enabled and graphicsSnapshot.profile or "Off", if s.fallback then "  ·  fallback" else "")
         local capabilities = s.capabilities or {}
         metrics.Text = ("%s FPS   P95 %s ms   P99 %s ms\nGPU %s ms   Render CPU %s ms\n%s draws   %s triangles   %s MB\n%d effects   %d jobs   %s ms UPE\n%s · %s · %dx%d"):format(fmt(s.frame.fps, 1), fmt(s.frame.p95, 2), fmt(s.frame.p99, 2), fmt(s.render.gpuMs, 2), fmt(s.render.cpuMs, 2), fmt(s.render.drawCalls, 0), fmt(s.render.triangles, 0), fmt(s.render.memoryMb, 0), s.effects or 0, s.workloads or 0, fmt(s.workMs, 3), capabilities.device or "Unknown", capabilities.preferredInput or "input unavailable", capabilities.viewport and capabilities.viewport.X or 0, capabilities.viewport and capabilities.viewport.Y or 0)
         profile.Text, mode.Text = "Profile  " .. s.preference, "Mode  " .. s.mode
+        graphics.Text = "Graphics  " .. (graphicsSnapshot.enabled and graphicsSnapshot.profile or "Off")
+        graphicsToggle.Text = graphicsSnapshot.enabled and "GFX On" or "GFX Off"
         if tab == "Benchmark" and diagnostics then
             local result, phase = diagnostics.read()
             if result and result ~= lastResult then

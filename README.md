@@ -1,78 +1,117 @@
-# Universal Performance Engine
+# Universal Performance Engine (UPE)
 
-Universal Performance Engine (UPE) is an opt-in, client-side optimization framework for Roblox experiences. It is designed to improve decorative workload scaling while preserving gameplay, networking, physics, and authored property changes.
+Universal Performance Engine (UPE) is a Roblox graphics and performance framework designed to improve rendering efficiency, reduce unnecessary resource usage, and enhance visual quality across different experiences.
 
-Generated and synchronized with [Rojo](https://rojo.space/docs) 7.8.0.
+UPE combines adaptive optimization, configurable graphics presets, scene analysis, and real-time performance monitoring. It supports existing environments built with Parts, MeshParts, Terrain, and other Roblox instances without requiring major changes to gameplay systems.
 
-## Runtime contract
+**Version:** 3.0.0  
+**Developer:** 21_v0id  
+**Platform:** Roblox
 
-Monitor mode is the default. In Monitor mode UPE measures frame time, render counters, scheduler overhead, and a bounded scene audit without changing tagged objects. Adaptive mode only changes objects carrying the `UPE_AdaptiveEffect` CollectionService tag and only properties supported by an adapter.
+## Features
 
-The framework is reversible: it records the property value it owns, yields ownership when another system writes the property, and restores its value when an object leaves the world or UPE is destroyed. Dynamic objects are discovered incrementally instead of through repeated full-world scans.
+- **Adaptive Optimization:** Adjusts supported effects based on distance, visibility, and performance budgets.
+- **Graphics Engine:** Five visual presets with lighting, atmospheric effects, shadows, and post-processing.
+- **Performance Monitoring:** Tracks FPS, frame times, rendering statistics, memory usage, and engine overhead.
+- **Scene Analysis:** Inspects environments to identify rendering complexity and potential performance issues.
+- **Intelligent Scheduling:** Uses spatial indexing and workload management to reduce unnecessary processing.
+- **Developer Dashboard:** Built-in F8 interface for graphics settings, benchmarking, and performance diagnostics.
+- **Safe Integration:** Uses opt-in tags and reversible changes to preserve existing gameplay and authored properties.
 
-## Supported opt-in adapters
+## Installation
 
-| Adapter | Property | Extra opt-in attributes |
-| --- | --- | --- |
-| ParticleEmitter | `Rate` | `UPE_Static`, `UPE_DensitySlot`, `UPE_RateFloor`, `UPE_Frustum`, `UPE_Distance` |
-| Light | `Shadows` | `UPE_MinTier` |
-| PostEffect, Beam, Trail | `Enabled` | `UPE_MinTier` |
-| Decal, Texture | `Transparency` | `UPE_Fade` |
-| Model containing mesh geometry | `LevelOfDetail` | `UPE_LOD` |
+1. Download the UPE model (`.rbxm`) and import it into Roblox Studio.
+2. Move the included `UniversalPerformanceEngine` folder into `ReplicatedStorage`.
+3. Move `UPEBootstrap` into `StarterPlayer > StarterPlayerScripts`.
+4. Start a play session to initialize UPE.
 
-MeshPart `RenderFidelity` is reported by the audit but is not mutated at runtime because Roblox rejects that write during play. Terrain, physics ownership, replication, gameplay scripts, and network state are intentionally observed rather than globally mutated. These areas need experience-specific authoring and must not be changed safely by a universal client framework.
+UPE starts in Monitor mode, allowing developers to inspect performance without automatically changing their experience.
 
 ## Configuration
 
-Set attributes on `ReplicatedStorage.UniversalPerformanceEngine`:
+Select `ReplicatedStorage > UniversalPerformanceEngine` and configure its attributes.
 
-- `Mode`: `Monitor` (default), `Adaptive`, or `Off`
-- `Profile`: `Auto` (default), `Fidelity`, `Balanced`, or `Performance`
-- `TargetFPS`: adaptive target, clamped to 24–144
-- `BudgetMs`: maximum UPE work budget, clamped to 0.15–2 ms
-- `MaxManagedEffects`: registry capacity
-- `StudioPanel`: show the developer panel in Studio
-- `PlayerPanel`: show the panel outside Studio
-- `AutoAudit`: start the bounded audit automatically
+| Attribute | Default | Description |
+|---|---|---|
+| `Mode` | `Monitor` | `Monitor`, `Adaptive`, or `Off` |
+| `Profile` | `Auto` | `Auto`, `Fidelity`, `Balanced`, or `Performance` |
+| `GraphicsEnabled` | `false` | Enables graphics enhancements |
+| `GraphicsProfile` | `Balanced` | Selects the graphics preset |
+| `TargetFPS` | Configurable | Target frame rate (24–144) |
+| `BudgetMs` | Configurable | Maximum UPE processing budget (0.15–2 ms) |
+| `AutoAudit` | Configurable | Automatically analyzes the environment |
 
-Press F8 to open the profiler panel. It reports FPS percentiles, render counters where available, UPE work time, active systems, device input, audit progress, benchmark output, and JSON export text.
+Adaptive optimization applies only to supported instances tagged `UPE_AdaptiveEffect`.
 
-## Rojo workflow
+## Graphics Engine
 
-The `src` tree is authoritative. Start the server from the project root and connect the Rojo Studio plugin to the same port:
+UPE provides five graphics profiles:
 
-```bash
-rojo serve default.project.json
-```
+| Profile | Description |
+|---|---|
+| Performance | Prioritizes frame rate and rendering efficiency |
+| Balanced | Balances visual quality and performance |
+| Realistic | Enhances lighting, atmosphere, and environmental appearance |
+| Cinematic | Uses film-style color grading, depth of field, and atmospheric effects |
+| Ultra | Prioritizes the highest supported visual quality |
 
-If the default port is occupied, choose another port explicitly and connect Studio to it:
+Graphics enhancements are disabled by default and must be enabled through `GraphicsEnabled` or the developer dashboard.
 
-```bash
-rojo serve default.project.json --port 34873
-```
+Supported enhancements include lighting adjustments, shadows, atmosphere, clouds, bloom, color correction, depth of field, and optional material tinting.
 
-Build a standalone place when needed:
+For material adjustments, apply the `UPE_RealisticMaterial` tag and configure the `UPE_ColorTint` Color3 attribute.
 
-```bash
-rojo build default.project.json -o "Universal Performance Engine.rbxlx"
-```
+## Supported Optimizations
 
-## Tests and benchmarks
+| Instance | Optimization |
+|---|---|
+| ParticleEmitter | Adaptive emission rates |
+| Light | Shadow management |
+| Beam / Trail | Quality-based visibility |
+| PostEffect | Quality-based enable/disable |
+| Decal / Texture | Adaptive transparency |
+| Model | Supported mesh LOD adjustments |
 
-The built-in deterministic suite is under `ServerStorage.UnitTest`. `ServerScriptService.UnitTestRunner` is disabled by default. In a Studio play session, run:
+Terrain, MeshParts, Unions, and other environment components are also included in scene analysis.
 
-```lua
-return require(game.ServerStorage.UnitTest.RunUnitTest)(nil, 5)
-```
+UPE does not automatically modify terrain geometry, gameplay scripts, physics ownership, or network replication.
 
-The Studio profiler panel can run the controlled particle A/B benchmark. The benchmark reports per-window FPS, P50/P95/P99 frame time, CPU/GPU counters where available, draw calls, triangles, memory, emission rate, and active emitter count. Compare results on the target device and with the same camera and scene conditions.
+## Developer Dashboard
 
-## Verified baseline
+Press **F8** during a play session to access the UPE dashboard.
 
-On the connected Studio client on 2026-12-17, the existing suite passed 26/26 before this refactor and the expanded suite passes 30/30 afterward. The pre-refactor 48-emitter, four-window cohort benchmark measured approximately 51 → 27 draw calls and 36.8k → 14.8k triangles. The post-refactor rerun measured 51 → 27 draw calls and 24.7k → 14.7k triangles, with FPS near 60 in both variants. These are Studio-client measurements for the supplied fixture, not universal hardware claims.
+The interface includes performance monitoring, graphics profile controls, active optimization statistics, scene analysis, benchmarks, and diagnostic reporting.
 
-## Limitations and production assessment
+Available measurements depend on Roblox's profiling capabilities and the current environment.
 
-UPE cannot access arbitrary GPU pipeline controls, native draw-call batching, custom renderer passes, or reliable hardware-wide GPU telemetry. SceneAnalysisService and Stats counters may be unavailable or view-dependent, so UPE reports unavailable values instead of fabricating them. MicroProfiler analysis must be performed with Studio's LibMP workflow when a fine-grained engine breakdown is required.
+## Performance
 
-The framework is production-oriented for opt-in decorative effects and reversible client-side quality scaling. It is not a drop-in replacement for experience-specific terrain streaming, physics scheduling, asset packaging, server replication design, or authored LOD content. Validate every profile on representative devices before enabling Adaptive mode in a shipped experience.
+Results from controlled Roblox Studio testing on December 18, 2026:
+
+| Metric | Before | After |
+|---|---:|---:|
+| Draw calls | 51 | 27 |
+| Triangles | 33,600 | 14,800 |
+| FPS | ~59.9 | ~59.9 |
+
+The test used 48 particle emitters and recorded approximately **47% fewer draw calls** and **56% fewer triangles**.
+
+Additional validation:
+- 35/35 automated tests passed.
+- 0 Selene errors or warnings.
+- Successful graphics enable/disable and property restoration.
+- Valid MicroProfiler capture.
+
+Results vary by experience, device, and scene complexity. Mobile and live multiplayer performance have not yet been verified.
+
+## Compatibility
+
+UPE uses supported Roblox APIs and is designed to work alongside existing systems. Optimization and graphics adjustments are configurable, with Monitor mode enabled by default.
+
+The graphics engine does not implement custom shaders, hardware ray tracing, or direct GPU rendering modifications. Visual quality also depends on the materials, textures, and geometry already present in an experience.
+
+## Credits
+
+**Developed and maintained solely by 21_v0id.**
+
+Universal Performance Engine is an independent Roblox development project and is not affiliated with Roblox Corporation.

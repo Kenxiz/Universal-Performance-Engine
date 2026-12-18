@@ -73,6 +73,12 @@ if studio then
             controller:SetMode(value)
             controller:SetProfile(extra)
             return true
+        elseif action == "graphics" and not running then
+            controller:SetGraphicsProfile(extra or "Balanced")
+            controller:SetGraphicsEnabled(value == true)
+            return true
+        elseif action == "graphicsSnapshot" then
+            return controller:GetGraphicsSnapshot()
         end
         return nil
     end

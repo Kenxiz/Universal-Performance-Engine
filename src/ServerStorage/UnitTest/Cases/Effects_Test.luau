@@ -15,7 +15,9 @@ local function withFixture(run)
     local view = View.capture(camera, Vector3.zero)
     local ok, detail = xpcall(run, debug.traceback, emitter, host, camera, view)
     host:Destroy()
-    if not ok then error(detail) end
+    if not ok then
+        error(detail)
+    end
 end
 
 return function(t)
@@ -67,7 +69,9 @@ return function(t)
                 member.Parent = host
                 Effects.update(Effects.create(member), camera, view, Config.Profiles.Performance, 0)
                 total += member.Rate
-                if member.Rate > 0 then active += 1 end
+                if member.Rate > 0 then
+                    active += 1
+                end
             end
             t.expect.equal(active, 2)
             t.expect.near(total, 140)
@@ -142,7 +146,9 @@ return function(t)
             t.expect.equal(effect.Enabled, true)
         end, debug.traceback)
         effect:Destroy()
-        if not ok then error(detail) end
+        if not ok then
+            error(detail)
+        end
     end)
 
     -- Model LOD remains opt-in and restores the authored setting after downgrading.

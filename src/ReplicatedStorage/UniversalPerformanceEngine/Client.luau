@@ -4,6 +4,7 @@ local UserInputService = game:GetService("UserInputService")
 local Audit = require(script.Parent.Audit)
 local DeviceCapabilities = require(script.Parent.DeviceCapabilities)
 local Config = require(script.Parent.Config)
+local Graphics = require(script.Parent.Graphics)
 local Quality = require(script.Parent.Quality)
 local Registry = require(script.Parent.Registry)
 local Scheduler = require(script.Parent.Scheduler)
@@ -21,6 +22,11 @@ function Controller:_refresh()
     self.preference = self.profileOverride or Config.preference(script.Parent:GetAttribute("Profile"))
     self.target = Config.number(script.Parent:GetAttribute("TargetFPS"), self.defaultTarget, 24, 144)
     self.budget = Config.number(script.Parent:GetAttribute("BudgetMs"), 1, 0.15, 2)
+    self.graphicsEnabled = if self.graphicsEnabledOverride == nil then script.Parent:GetAttribute("GraphicsEnabled") == true else self.graphicsEnabledOverride
+    local configuredGraphicsProfile = script.Parent:GetAttribute("GraphicsProfile")
+    self.graphicsProfile = self.graphicsProfileOverride or (Graphics.Profiles[configuredGraphicsProfile] and configuredGraphicsProfile) or "Balanced"
+    self.graphics:setProfile(self.graphicsProfile)
+    self.graphics:setEnabled(self.graphicsEnabled)
     if self.mode == "Off" and self.render then
         self.render:Disconnect()
         self.render = nil
@@ -50,6 +56,24 @@ end
 
 function Controller:GetSettings()
     return self.modeOverride, self.profileOverride
+end
+
+function Controller:SetGraphicsEnabled(enabled)
+    assert(type(enabled) == "boolean", "Graphics enabled state must be boolean")
+    self.graphicsEnabledOverride = enabled
+    self.graphicsEnabled = enabled
+    self.graphics:setEnabled(enabled)
+end
+
+function Controller:SetGraphicsProfile(profile)
+    assert(Graphics.Profiles[profile] ~= nil, "Unknown graphics profile")
+    self.graphicsProfileOverride = profile
+    self.graphicsProfile = profile
+    self.graphics:setProfile(profile)
+end
+
+function Controller:GetGraphicsSnapshot()
+    return self.graphics:getSnapshot()
 end
 
 function Controller:GetSnapshot()
@@ -97,6 +121,9 @@ function Controller:_update(dt)
         self.scheduler:step(dt, camera and camera.CFrame.Position, profile.tier, started + self.budget * 0.001)
         debug.profileend()
     end
+    if self.graphicsEnabled then
+        self.graphics:step(dt, camera)
+    end
     local workMs = (os.clock() - started) * 1000
     self.workMean += (workMs - self.workMean) * 0.04
     self.workPeak = math.max(self.workPeak, workMs)
@@ -137,6 +164,7 @@ function Controller:_update(dt)
             self.capabilities = DeviceCapabilities.read(camera)
         end
         status.capabilities = self.capabilities
+        status.graphics = self.graphics:getSnapshot()
         if self.mode ~= "Off" and self.now - self.lastStats >= 2 then
             self.lastStats = self.now
             status.render = Audit.readStats()
@@ -159,6 +187,7 @@ function Controller:Destroy()
     end
     table.clear(self.connections)
     self.registry:destroy()
+    self.graphics:destroy()
     self.scheduler = Scheduler.new()
     if singleton == self then
         singleton = nil
@@ -175,6 +204,7 @@ function Client.start()
         defaultTarget = if handheld then 30 else 60,
         capabilities = DeviceCapabilities.read(workspace.CurrentCamera),
         quality = Quality.new(if handheld then 1 else 2), telemetry = Telemetry.new(300),
+        graphics = Graphics.new(),
         registry = Registry.new(math.floor(Config.number(script.Parent:GetAttribute("MaxManagedEffects"), 8000, 64, 24000))),
         scheduler = Scheduler.new(), focused = true, failed = false,
         lastSample = 0, lastStats = -2, lastCapability = -5, now = 0, previousTime = 0, workMean = 0, workPeak = 0,
@@ -183,7 +213,7 @@ function Client.start()
     }, Controller)
     singleton = self
     self:_refresh()
-    for _, name in { "Mode", "Profile", "TargetFPS", "BudgetMs" } do
+    for _, name in { "Mode", "Profile", "TargetFPS", "BudgetMs", "GraphicsEnabled", "GraphicsProfile" } do
         table.insert(self.connections, script.Parent:GetAttributeChangedSignal(name):Connect(function()
             self:_refresh()
         end))
