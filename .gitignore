@@ -9,3 +9,6 @@ sourcemap.json
 
 # code styling doc
 CODE_STYLE.md
+
+# gitignore
+.gitignore
