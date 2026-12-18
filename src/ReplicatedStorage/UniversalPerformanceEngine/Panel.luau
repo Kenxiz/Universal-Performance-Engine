@@ -94,11 +94,17 @@ function Panel.mount(playerGui, controller, diagnostics)
     end
 
     local function updateDrag(input, dragStart, startPosition)
+        if not dragStart or not startPosition then
+            return
+        end
         local delta = input.Position - dragStart
         frame.Position = UDim2.new(startPosition.X.Scale, startPosition.X.Offset + delta.X, startPosition.Y.Scale, startPosition.Y.Offset + delta.Y)
     end
 
     local function updateResize(input, resizeStart, startSize)
+        if not resizeStart or not startSize then
+            return
+        end
         local delta = input.Position - resizeStart
         local width = math.clamp(startSize.X.Offset + delta.X, 520, 780)
         local height = math.clamp(startSize.Y.Offset + delta.Y, 340, 560)
@@ -178,15 +184,19 @@ function Panel.mount(playerGui, controller, diagnostics)
     end
 
     local dragInput, dragStart, startPosition
+    local resizing = false
+    local dragging = false
     local resizeInput, resizeStart, startSize
     table.insert(connections, header.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
             dragInput, dragStart, startPosition = input, input.Position, frame.Position
         end
     end))
     table.insert(connections, header.InputEnded:Connect(function(input)
-        if input == dragInput then
-            dragInput = nil
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+            dragInput, dragStart, startPosition = nil, nil, nil
         end
     end))
     table.insert(connections, header.InputChanged:Connect(function(input)
@@ -196,12 +206,14 @@ function Panel.mount(playerGui, controller, diagnostics)
     end))
     table.insert(connections, resizeHandle.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            resizing = true
             resizeInput, resizeStart, startSize = input, input.Position, frame.Size
         end
     end))
     table.insert(connections, resizeHandle.InputEnded:Connect(function(input)
-        if input == resizeInput then
-            resizeInput = nil
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            resizing = false
+            resizeInput, resizeStart, startSize = nil, nil, nil
         end
     end))
     table.insert(connections, resizeHandle.InputChanged:Connect(function(input)
@@ -210,18 +222,18 @@ function Panel.mount(playerGui, controller, diagnostics)
         end
     end))
     table.insert(connections, UserInputService.InputChanged:Connect(function(input)
-        if input == dragInput then
+        if dragging and input == dragInput then
             updateDrag(input, dragStart, startPosition)
-        elseif input == resizeInput then
+        elseif resizing and input == resizeInput then
             updateResize(input, resizeStart, startSize)
         end
     end))
     table.insert(connections, UserInputService.InputEnded:Connect(function(input)
-        if input == dragInput then
-            dragInput = nil
-        end
-        if input == resizeInput then
-            resizeInput = nil
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+            dragInput, dragStart, startPosition = nil, nil, nil
+            resizing = false
+            resizeInput, resizeStart, startSize = nil, nil, nil
         end
     end))
     table.insert(connections, UserInputService.InputBegan:Connect(function(input, handled)
