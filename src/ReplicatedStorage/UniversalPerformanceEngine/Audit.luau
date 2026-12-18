@@ -26,24 +26,54 @@ end
 function Audit.readStats()
     local function read(get)
         local ok, value = pcall(get)
+
         return if ok and type(value) == "number" and value == value and math.abs(value) < math.huge then value else nil
     end
+
     return {
-        memoryMb = read(function() return Stats:GetTotalMemoryUsageMb() end),
-        drawCalls = read(function() return Stats.SceneDrawcallCount end),
-        triangles = read(function() return Stats.SceneTriangleCount end),
-        gpuMs = read(function() return Stats.RenderGPUFrameTime * 1000 end),
-        cpuMs = read(function() return Stats.RenderCPUFrameTime * 1000 end),
+        memoryMb = read(function()
+            return Stats:GetTotalMemoryUsageMb()
+        end),
+        drawCalls = read(function()
+            return Stats.SceneDrawcallCount
+        end),
+        triangles = read(function()
+            return Stats.SceneTriangleCount
+        end),
+        gpuMs = read(function()
+            return Stats.RenderGPUFrameTime * 1000
+        end),
+        cpuMs = read(function()
+            return Stats.RenderCPUFrameTime * 1000
+        end),
     }
 end
 
 function Audit.new(limit)
     return setmetatable({
         limit = Config.number(limit, 250000, 1, 1000000),
-        visited = 0, frames = { { items = { workspace, Lighting }, cursor = 1 } },
-        classes = {}, meshNames = {}, meshNameCount = 0, meshCandidates = 0, preciseMeshes = 0,
-        meshNameLimit = false, streamingModels = 0, emitters = 0, emissionRate = 0, optedIn = 0,
-        shadowLights = 0, surfaceAppearances = 0, materialVariants = 0, meshParts = 0, unionOperations = 0, terrains = 0, started = os.clock(), done = false, capped = false, unavailable = {},
+        visited = 0,
+        frames = { { items = { workspace, Lighting }, cursor = 1 } },
+        classes = {},
+        meshNames = {},
+        meshNameCount = 0,
+        meshCandidates = 0,
+        preciseMeshes = 0,
+        meshNameLimit = false,
+        streamingModels = 0,
+        emitters = 0,
+        emissionRate = 0,
+        optedIn = 0,
+        shadowLights = 0,
+        surfaceAppearances = 0,
+        materialVariants = 0,
+        meshParts = 0,
+        unionOperations = 0,
+        terrains = 0,
+        started = os.clock(),
+        done = false,
+        capped = false,
+        unavailable = {},
     }, Audit)
 end
 
@@ -148,19 +178,37 @@ function Audit:report()
     if streaming and (self.classes.Model or 0) > 0 then
         table.insert(recommendations, "Evaluate authored SLIM on suitable background models and validate the streamed transition.")
     end
+
     return {
         scope = "Current DataModel view of Workspace and Lighting. Under streaming, a client sees a partial world.",
-        visited = self.visited, complete = self.done and not self.capped, capped = self.capped,
-        seconds = os.clock() - self.started, classes = table.clone(self.classes),
+        visited = self.visited,
+        complete = self.done and not self.capped,
+        capped = self.capped,
+        seconds = os.clock() - self.started,
+        classes = table.clone(self.classes),
         streaming = {
-            enabled = streaming, minimumRadius = minRadius, targetRadius = targetRadius,
+            enabled = streaming,
+            minimumRadius = minRadius,
+            targetRadius = targetRadius,
             explicitModelLOD = if not self.unavailable.LevelOfDetail then self.streamingModels else nil,
         },
-        preciseMeshes = self.preciseMeshes, sameNameDifferentMeshId = self.meshCandidates,
-        materials = { meshParts = self.meshParts, surfaceAppearances = self.surfaceAppearances, materialVariants = self.materialVariants, unionOperations = self.unionOperations, terrains = self.terrains },
-        meshNameLimit = self.meshNameLimit, emitters = self.emitters, observedEmissionRate = self.emissionRate,
-        shadowLights = self.shadowLights, tagged = self.optedIn,
-        stats = Audit.readStats(), recommendations = recommendations, unavailable = table.clone(self.unavailable),
+        preciseMeshes = self.preciseMeshes,
+        sameNameDifferentMeshId = self.meshCandidates,
+        materials = {
+            meshParts = self.meshParts,
+            surfaceAppearances = self.surfaceAppearances,
+            materialVariants = self.materialVariants,
+            unionOperations = self.unionOperations,
+            terrains = self.terrains,
+        },
+        meshNameLimit = self.meshNameLimit,
+        emitters = self.emitters,
+        observedEmissionRate = self.emissionRate,
+        shadowLights = self.shadowLights,
+        tagged = self.optedIn,
+        stats = Audit.readStats(),
+        recommendations = recommendations,
+        unavailable = table.clone(self.unavailable),
     }
 end
 

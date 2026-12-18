@@ -49,20 +49,29 @@ local function remove(heap, index)
 end
 
 function Scheduler.new()
-    return setmetatable({ jobs = {}, count = 0, time = 0, failures = 0, overBudget = 0 }, Scheduler)
+    return setmetatable({
+        jobs = {},
+        count = 0,
+        time = 0,
+        failures = 0,
+        overBudget = 0,
+    }, Scheduler)
 end
 
 function Scheduler:register(options, callback)
     assert(type(callback) == "function", "Expected a work callback")
     assert(typeof(options.position) == "Vector3" or typeof(options.position) == "Instance",
         "Expected Vector3, BasePart, Attachment, or Model position")
-    assert(typeof(options.position) == "Vector3" or options.position:IsA("BasePart")
-        or options.position:IsA("Attachment") or options.position:IsA("Model"), "Unsupported work position")
+    assert(typeof(options.position) == "Vector3" or options.position:IsA("BasePart") or options.position:IsA("Attachment") or options.position:IsA("Model"), "Unsupported work position")
     assert(self.count < 4096, "Work scheduler capacity reached")
     local interval = Config.number(options.interval, 0.08, 0.015, 10)
     local job = {
-        callback = callback, position = options.position, due = self.time, interval = interval,
-        near = Config.number(options.near, 100, 4, 1024), active = true,
+        callback = callback,
+        position = options.position,
+        due = self.time,
+        interval = interval,
+        near = Config.number(options.near, 100, 4, 1024),
+        active = true,
     }
     job.far = Config.number(options.far, math.max(300, job.near + 1), job.near + 1, 4096)
     self.count += 1

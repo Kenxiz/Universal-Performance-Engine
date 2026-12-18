@@ -11,7 +11,11 @@ local function withFixture(run)
     emitter.Rate = 100
     emitter.Parent = host
     host.Parent = workspace
-    local camera = { CFrame = CFrame.identity, ViewportSize = Vector2.new(1200, 800), FieldOfView = 60 }
+    local camera = {
+        CFrame = CFrame.identity,
+        ViewportSize = Vector2.new(1200, 800),
+        FieldOfView = 60,
+    }
     local view = View.capture(camera, Vector3.zero)
     local ok, detail = xpcall(run, debug.traceback, emitter, host, camera, view)
     host:Destroy()

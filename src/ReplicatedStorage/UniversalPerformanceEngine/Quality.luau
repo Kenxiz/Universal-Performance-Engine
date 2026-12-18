@@ -2,7 +2,12 @@ local Quality = {}
 Quality.__index = Quality
 
 function Quality.new(initialTier)
-    return setmetatable({ tier = initialTier, slow = 0, fast = 0, cooldown = 4 }, Quality)
+    return setmetatable({
+        tier = initialTier,
+        slow = 0,
+        fast = 0,
+        cooldown = 4,
+    }, Quality)
 end
 
 function Quality:update(sample, targetFPS, elapsed)

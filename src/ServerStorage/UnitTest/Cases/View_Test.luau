@@ -1,7 +1,11 @@
 local View = require(game.ReplicatedStorage.UniversalPerformanceEngine.View)
 
 return function(t)
-    local view = View.capture({ CFrame = CFrame.identity, FieldOfView = 60, ViewportSize = Vector2.new(1200, 800) }, Vector3.zero)
+    local view = View.capture({
+        CFrame = CFrame.identity,
+        FieldOfView = 60,
+        ViewportSize = Vector2.new(1200, 800),
+    }, Vector3.zero)
 
     -- Conservative bounds include a sphere intersecting the near plane.
     t.test("retains sphere intersecting the near plane", function()

@@ -13,13 +13,18 @@ function DeviceCapabilities.read(camera)
     local touch = UserInputService.TouchEnabled
     local keyboard = UserInputService.KeyboardEnabled
     local device = if touch and not keyboard then "Mobile" elseif touch then "Hybrid" else "Desktop"
+
     return {
         device = device,
         touch = touch,
         keyboard = keyboard,
         viewport = viewport,
-        memoryMb = read(function() return Stats:GetTotalMemoryUsageMb() end),
-        preferredInput = read(function() return tostring(UserInputService.PreferredInput) end),
+        memoryMb = read(function()
+            return Stats:GetTotalMemoryUsageMb()
+        end),
+        preferredInput = read(function()
+            return tostring(UserInputService.PreferredInput)
+        end),
     }
 end
 

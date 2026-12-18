@@ -9,9 +9,20 @@ Registry.__index = Registry
 
 function Registry.new(limit)
     return setmetatable({
-        limit = limit, entries = {}, byInstance = {}, work = {}, head = 1, tail = 0,
-        index = Octree.new(), spatialCount = 0, scan = 1, nextQuery = 0,
-        skipped = 0, errors = 0, changes = 0, active = false,
+        limit = limit,
+        entries = {},
+        byInstance = {},
+        work = {},
+        head = 1,
+        tail = 0,
+        index = Octree.new(),
+        spatialCount = 0,
+        scan = 1,
+        nextQuery = 0,
+        skipped = 0,
+        errors = 0,
+        changes = 0,
+        active = false,
     }, Registry)
 end
 
@@ -60,8 +71,7 @@ function Registry:setActive(active)
 end
 
 function Registry:add(instance)
-    if self.byInstance[instance] or not CollectionService:HasTag(instance, Config.Tag)
-        or not instance:IsDescendantOf(game) then
+    if self.byInstance[instance] or not CollectionService:HasTag(instance, Config.Tag) or not instance:IsDescendantOf(game) then
         return
     end
     local entry = Effects.create(instance)

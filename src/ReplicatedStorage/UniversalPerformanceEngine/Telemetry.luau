@@ -3,8 +3,12 @@ Telemetry.__index = Telemetry
 
 function Telemetry.new(capacity)
     return setmetatable({
-        capacity = capacity, count = 0, cursor = 0, sum = 0,
-        frames = table.create(capacity), scratch = table.create(capacity),
+        capacity = capacity,
+        count = 0,
+        cursor = 0,
+        sum = 0,
+        frames = table.create(capacity),
+        scratch = table.create(capacity),
     }, Telemetry)
 end
 
@@ -32,8 +36,11 @@ function Telemetry:snapshot()
     table.move(self.frames, 1, count, 1, scratch)
     table.sort(scratch)
     local mean = if count > 0 then self.sum / count else 0
+
     return {
-        count = count, mean = mean, fps = if mean > 0 then 1000 / mean else 0,
+        count = count,
+        mean = mean,
+        fps = if mean > 0 then 1000 / mean else 0,
         p50 = scratch[math.ceil(count * 0.5)] or 0,
         p95 = scratch[math.ceil(count * 0.95)] or 0,
         p99 = scratch[math.ceil(count * 0.99)] or 0,

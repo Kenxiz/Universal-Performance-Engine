@@ -2,9 +2,39 @@ local Config = {}
 
 Config.Tag = "UPE_AdaptiveEffect"
 Config.Profiles = table.freeze({
-    Fidelity = table.freeze({ tier = 3, rate = 1, cohort = 4, distance = 640, near = 44, workMs = 0.55, checks = 112, modelLod = "Automatic", fade = 0 }),
-    Balanced = table.freeze({ tier = 2, rate = 0.65, cohort = 3, distance = 440, near = 36, workMs = 0.4, checks = 80, modelLod = "Automatic", fade = 0.15 }),
-    Performance = table.freeze({ tier = 1, rate = 0.35, cohort = 2, distance = 280, near = 28, workMs = 0.28, checks = 48, modelLod = "StreamingMesh", fade = 0.35 }),
+    Fidelity = table.freeze({
+        tier = 3,
+        rate = 1,
+        cohort = 4,
+        distance = 640,
+        near = 44,
+        workMs = 0.55,
+        checks = 112,
+        modelLod = "Automatic",
+        fade = 0,
+    }),
+    Balanced = table.freeze({
+        tier = 2,
+        rate = 0.65,
+        cohort = 3,
+        distance = 440,
+        near = 36,
+        workMs = 0.4,
+        checks = 80,
+        modelLod = "Automatic",
+        fade = 0.15,
+    }),
+    Performance = table.freeze({
+        tier = 1,
+        rate = 0.35,
+        cohort = 2,
+        distance = 280,
+        near = 28,
+        workMs = 0.28,
+        checks = 48,
+        modelLod = "StreamingMesh",
+        fade = 0.35,
+    }),
 })
 Config.Tiers = table.freeze({ "Performance", "Balanced", "Fidelity" })
 

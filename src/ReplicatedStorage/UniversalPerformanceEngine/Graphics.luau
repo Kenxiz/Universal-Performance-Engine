@@ -14,11 +14,101 @@ local function writeProperty(instance, property, value)
 end
 
 Graphics.Profiles = table.freeze({
-    Performance = table.freeze({ exposure = 0, brightness = 2, diffuse = 0.8, specular = 0.7, shadowSoftness = 0.35, atmosphereDensity = 0.08, atmosphereHaze = 0.4, atmosphereGlare = 0.05, cloudCover = 0.2, cloudDensity = 0.25, bloom = false, bloomIntensity = 0, bloomSize = 12, colorCorrection = false, contrast = 0, saturation = 0, depthOfField = false }),
-    Balanced = table.freeze({ exposure = 0, brightness = 2, diffuse = 0.9, specular = 0.9, shadowSoftness = 0.5, atmosphereDensity = 0.12, atmosphereHaze = 0.7, atmosphereGlare = 0.08, cloudCover = 0.3, cloudDensity = 0.35, bloom = true, bloomIntensity = 0.08, bloomSize = 18, colorCorrection = true, contrast = 0.03, saturation = 0.02, depthOfField = false }),
-    Realistic = table.freeze({ exposure = -0.05, brightness = 2, diffuse = 1, specular = 1, shadowSoftness = 0.65, atmosphereDensity = 0.18, atmosphereHaze = 1, atmosphereGlare = 0.12, cloudCover = 0.4, cloudDensity = 0.45, bloom = true, bloomIntensity = 0.12, bloomSize = 22, colorCorrection = true, contrast = 0.06, saturation = 0.04, depthOfField = false }),
-    Cinematic = table.freeze({ exposure = -0.2, brightness = 1.9, diffuse = 1, specular = 1, shadowSoftness = 0.8, atmosphereDensity = 0.25, atmosphereHaze = 1.4, atmosphereGlare = 0.18, cloudCover = 0.55, cloudDensity = 0.55, bloom = true, bloomIntensity = 0.2, bloomSize = 28, colorCorrection = true, contrast = 0.12, saturation = -0.03, depthOfField = true }),
-    Ultra = table.freeze({ exposure = -0.1, brightness = 2.1, diffuse = 1, specular = 1, shadowSoftness = 1, atmosphereDensity = 0.3, atmosphereHaze = 1.7, atmosphereGlare = 0.2, cloudCover = 0.65, cloudDensity = 0.65, bloom = true, bloomIntensity = 0.25, bloomSize = 32, colorCorrection = true, contrast = 0.1, saturation = 0.08, depthOfField = true }),
+    Performance = table.freeze({
+        exposure = 0,
+        brightness = 2,
+        diffuse = 0.8,
+        specular = 0.7,
+        shadowSoftness = 0.35,
+        atmosphereDensity = 0.08,
+        atmosphereHaze = 0.4,
+        atmosphereGlare = 0.05,
+        cloudCover = 0.2,
+        cloudDensity = 0.25,
+        bloom = false,
+        bloomIntensity = 0,
+        bloomSize = 12,
+        colorCorrection = false,
+        contrast = 0,
+        saturation = 0,
+        depthOfField = false,
+    }),
+    Balanced = table.freeze({
+        exposure = 0,
+        brightness = 2,
+        diffuse = 0.9,
+        specular = 0.9,
+        shadowSoftness = 0.5,
+        atmosphereDensity = 0.12,
+        atmosphereHaze = 0.7,
+        atmosphereGlare = 0.08,
+        cloudCover = 0.3,
+        cloudDensity = 0.35,
+        bloom = true,
+        bloomIntensity = 0.08,
+        bloomSize = 18,
+        colorCorrection = true,
+        contrast = 0.03,
+        saturation = 0.02,
+        depthOfField = false,
+    }),
+    Realistic = table.freeze({
+        exposure = -0.05,
+        brightness = 2,
+        diffuse = 1,
+        specular = 1,
+        shadowSoftness = 0.65,
+        atmosphereDensity = 0.18,
+        atmosphereHaze = 1,
+        atmosphereGlare = 0.12,
+        cloudCover = 0.4,
+        cloudDensity = 0.45,
+        bloom = true,
+        bloomIntensity = 0.12,
+        bloomSize = 22,
+        colorCorrection = true,
+        contrast = 0.06,
+        saturation = 0.04,
+        depthOfField = false,
+    }),
+    Cinematic = table.freeze({
+        exposure = -0.2,
+        brightness = 1.9,
+        diffuse = 1,
+        specular = 1,
+        shadowSoftness = 0.8,
+        atmosphereDensity = 0.25,
+        atmosphereHaze = 1.4,
+        atmosphereGlare = 0.18,
+        cloudCover = 0.55,
+        cloudDensity = 0.55,
+        bloom = true,
+        bloomIntensity = 0.2,
+        bloomSize = 28,
+        colorCorrection = true,
+        contrast = 0.12,
+        saturation = -0.03,
+        depthOfField = true,
+    }),
+    Ultra = table.freeze({
+        exposure = -0.1,
+        brightness = 2.1,
+        diffuse = 1,
+        specular = 1,
+        shadowSoftness = 1,
+        atmosphereDensity = 0.3,
+        atmosphereHaze = 1.7,
+        atmosphereGlare = 0.2,
+        cloudCover = 0.65,
+        cloudDensity = 0.65,
+        bloom = true,
+        bloomIntensity = 0.25,
+        bloomSize = 32,
+        colorCorrection = true,
+        contrast = 0.1,
+        saturation = 0.08,
+        depthOfField = true,
+    }),
 })
 
 local function isSupportedProfile(profile)
@@ -30,7 +120,15 @@ local function lerpNumber(current, target, alpha)
 end
 
 function Graphics.new()
-    return setmetatable({ enabled = false, profile = "Balanced", records = {}, byInstance = {}, errors = 0, timeCycle = false, timeCycleSpeed = 0.02 }, Graphics)
+    return setmetatable({
+        enabled = false,
+        profile = "Balanced",
+        records = {},
+        byInstance = {},
+        errors = 0,
+        timeCycle = false,
+        timeCycleSpeed = 0.02,
+    }, Graphics)
 end
 
 function Graphics:_record(instance, created, parent)
@@ -38,7 +136,16 @@ function Graphics:_record(instance, created, parent)
     if record then
         return record
     end
-    record = { instance = instance, parent = parent or instance.Parent, created = created, original = {}, last = {}, target = {}, conflicted = {}, immediate = {} }
+    record = {
+        instance = instance,
+        parent = parent or instance.Parent,
+        created = created,
+        original = {},
+        last = {},
+        target = {},
+        conflicted = {},
+        immediate = {},
+    }
     self.byInstance[instance] = record
     table.insert(self.records, record)
     return record
@@ -240,7 +347,13 @@ function Graphics:restore()
 end
 
 function Graphics:getSnapshot()
-    return { enabled = self.enabled, profile = self.profile, owned = #self.records, errors = self.errors, timeCycle = self.timeCycle }
+    return {
+        enabled = self.enabled,
+        profile = self.profile,
+        owned = #self.records,
+        errors = self.errors,
+        timeCycle = self.timeCycle,
+    }
 end
 
 function Graphics:destroy()

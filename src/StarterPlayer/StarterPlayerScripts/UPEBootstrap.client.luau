@@ -35,7 +35,13 @@ if studio then
             return lastResult, phase
         end,
         export = function()
-            return HttpService:JSONEncode({ snapshot = controller:GetSnapshot(), audit = controller:GetAuditReport(), benchmark = lastResult })
+            local exportData = {
+                snapshot = controller:GetSnapshot(),
+                audit = controller:GetAuditReport(),
+                benchmark = lastResult,
+            }
+
+            return HttpService:JSONEncode(exportData)
         end,
     }
     state.OnInvoke = function(action, value, extra)
@@ -47,8 +53,13 @@ if studio then
             return diagnostics.start(value)
         elseif action == "result" then
             return diagnostics.read()
-            elseif action == "export" then
-                return HttpService:JSONEncode({ snapshot = controller:GetSnapshot(), audit = controller:GetAuditReport() })
+        elseif action == "export" then
+            local exportData = {
+                snapshot = controller:GetSnapshot(),
+                audit = controller:GetAuditReport(),
+            }
+
+            return HttpService:JSONEncode(exportData)
         elseif action == "openProfilerFixture" and not running and not closeFixture then
             running, phase = true, "Opening profiler fixture"
             task.delay(0.25, function()

@@ -203,13 +203,27 @@ function Client.start()
     local self = setmetatable({
         defaultTarget = if handheld then 30 else 60,
         capabilities = DeviceCapabilities.read(workspace.CurrentCamera),
-        quality = Quality.new(if handheld then 1 else 2), telemetry = Telemetry.new(300),
+        quality = Quality.new(if handheld then 1 else 2),
+        telemetry = Telemetry.new(300),
         graphics = Graphics.new(),
         registry = Registry.new(math.floor(Config.number(script.Parent:GetAttribute("MaxManagedEffects"), 8000, 64, 24000))),
-        scheduler = Scheduler.new(), focused = true, failed = false,
-        lastSample = 0, lastStats = -2, lastCapability = -5, now = 0, previousTime = 0, workMean = 0, workPeak = 0,
+        scheduler = Scheduler.new(),
+        focused = true,
+        failed = false,
+        lastSample = 0,
+        lastStats = -2,
+        lastCapability = -5,
+        now = 0,
+        previousTime = 0,
+        workMean = 0,
+        workPeak = 0,
         autoAuditAt = if RunService:IsStudio() or script.Parent:GetAttribute("AutoAudit") == true then 3 else nil,
-        snapshot = { frame = {}, render = {}, profile = "Starting" }, connections = {},
+        snapshot = {
+            frame = {},
+            render = {},
+            profile = "Starting",
+        },
+        connections = {},
     }, Controller)
     singleton = self
     self:_refresh()

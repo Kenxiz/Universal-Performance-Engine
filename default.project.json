@@ -47,6 +47,13 @@
         "CharacterUseJumpPower": false
       },
       "$ignoreUnknownInstances": true
+    },
+    "StarterGui": {
+      "$className": "StarterGui",
+      "UPEDashboard": {
+        "$path": "src/StarterGui/UPEDashboard.rbxmx"
+      },
+      "$ignoreUnknownInstances": true
     }
   }
 }

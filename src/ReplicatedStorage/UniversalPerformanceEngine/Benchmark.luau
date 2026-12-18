@@ -107,12 +107,20 @@ local function sample(duration, camera)
     assert(#frames >= 10 and statsCount > 0, "Insufficient frames")
     table.sort(frames)
     local count = #frames
+
     return {
-        seconds = elapsed, count = count, fps = count / elapsed, meanMs = elapsed * 1000 / count,
-        p50 = frames[math.ceil(count * 0.50)], p95 = frames[math.ceil(count * 0.95)], p99 = frames[math.ceil(count * 0.99)],
+        seconds = elapsed,
+        count = count,
+        fps = count / elapsed,
+        meanMs = elapsed * 1000 / count,
+        p50 = frames[math.ceil(count * 0.50)],
+        p95 = frames[math.ceil(count * 0.95)],
+        p99 = frames[math.ceil(count * 0.99)],
         gpuMs = if gpuCount > 0 then gpu / gpuCount else nil,
         cpuMs = if cpuCount > 0 then cpu / cpuCount else nil,
-        drawCalls = draws / statsCount, triangles = triangles / statsCount, memoryMb = memory / statsCount,
+        drawCalls = draws / statsCount,
+        triangles = triangles / statsCount,
+        memoryMb = memory / statsCount,
     }
 end
 
@@ -143,8 +151,7 @@ function Benchmark.run(controller, options, progress)
     local cohort = options.strategy ~= "Rate"
     local duration = Config.number(options.seconds, 4, 2, 12)
     local scenario = if options.scenario == "Idle" then "Idle" else "Particles"
-    local route = if options.order == "BAAB" then { "Optimized", "Baseline", "Baseline", "Optimized" }
-        else { "Baseline", "Optimized", "Optimized", "Baseline" }
+    local route = if options.order == "BAAB" then { "Optimized", "Baseline", "Baseline", "Optimized" } else { "Baseline", "Optimized", "Optimized", "Baseline" }
     local container = Instance.new("Folder")
     container.Name = "UPE_ClientBenchmark"
     running = true
@@ -186,18 +193,27 @@ function Benchmark.run(controller, options, progress)
                 metrics.activeEmitters = activeEmitters
                 local expectedRate = if variant == "Optimized" then 61.25 else 175
                 local expectedActive = if cohort and variant == "Optimized" then count / 2 else count
-                assert(fixtureCount == count and math.abs(totalRate / count - expectedRate) < 0.01,
-                    ("%s window %d expected %d emitters at %.2f/s, observed %d at %.2f/s"):format(
-                        variant, i, count, expectedRate, fixtureCount, totalRate / math.max(fixtureCount, 1)))
+                assert(fixtureCount == count and math.abs(totalRate / count - expectedRate) < 0.01, ("%s window %d expected %d emitters at %.2f/s, observed %d at %.2f/s"):format(variant, i, count, expectedRate, fixtureCount, totalRate / math.max(fixtureCount, 1)))
                 assert(activeEmitters == expectedActive, "Emitter cohort did not reach the expected density")
             end
-            table.insert(windows, { variant = variant, metrics = metrics })
+            table.insert(windows, {
+                variant = variant,
+                metrics = metrics,
+            })
         end
+
         return {
-            scenario = scenario, emitters = if scenario == "Particles" then count else 0, duration = duration,
+            scenario = scenario,
+            emitters = if scenario == "Particles" then count else 0,
+            duration = duration,
             strategy = if scenario == "Particles" then (if cohort then "Cohort" else "Rate") else nil,
-            viewport = { width = camera.ViewportSize.X, height = camera.ViewportSize.Y },
-            windows = windows, baseline = summarize(windows, "Baseline"), optimized = summarize(windows, "Optimized"),
+            viewport = {
+                width = camera.ViewportSize.X,
+                height = camera.ViewportSize.Y,
+            },
+            windows = windows,
+            baseline = summarize(windows, "Baseline"),
+            optimized = summarize(windows, "Optimized"),
         }
     end, debug.traceback)
     container:Destroy()

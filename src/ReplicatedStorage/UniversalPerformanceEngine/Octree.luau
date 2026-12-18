@@ -10,7 +10,11 @@ end
 
 local function node(origin, size, parent, slot)
     return {
-        origin = origin, size = size, parent = parent, slot = slot, count = 0,
+        origin = origin,
+        size = size,
+        parent = parent,
+        slot = slot,
+        count = 0,
         children = if size > LEAF then table.create(8) else nil,
         items = if size == LEAF then {} else nil,
     }

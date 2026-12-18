@@ -70,7 +70,11 @@ local function runOne(callback, timeout)
 end
 
 return function(filter, timeout)
-    local totals = { run = 0, passed = 0, failed = 0 }
+    local totals = {
+        run = 0,
+        passed = 0,
+        failed = 0,
+    }
     local started = os.clock()
     for _, caseModule in script.Parent.Cases:GetChildren() do
         if caseModule:IsA("ModuleScript") and (not filter or caseModule.Name:find(filter, 1, true)) then
@@ -102,5 +106,6 @@ return function(filter, timeout)
     end
     totals.seconds = os.clock() - started
     print(("[SUMMARY] %d run, %d passed, %d failed, %.3fs"):format(totals.run, totals.passed, totals.failed, totals.seconds))
+
     return totals
 end

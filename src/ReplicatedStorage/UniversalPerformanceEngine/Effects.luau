@@ -20,7 +20,11 @@ function Effects.create(instance)
     else
         return nil
     end
-    return { instance = instance, property = property, nextCheck = 0 }
+    return {
+        instance = instance,
+        property = property,
+        nextCheck = 0,
+    }
 end
 
 function Effects.position(entry)
@@ -59,6 +63,7 @@ local function isLive(entry, camera)
     if property == "Enabled" and instance:IsA("PostEffect") then
         return instance.Parent == Lighting or instance.Parent == camera
     end
+
     return instance:IsDescendantOf(workspace)
 end
 
@@ -130,6 +135,7 @@ function Effects.update(entry, camera, view, profile, now)
     local current = instance[property]
     if entry.owned and current ~= entry.applied then
         entry.owned, entry.conflicted = false, true
+
         return
     end
     local original = if entry.owned then entry.original else current

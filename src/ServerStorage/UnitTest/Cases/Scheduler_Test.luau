@@ -9,11 +9,17 @@ return function(t)
     t.test("runs near work more often than distant work", function()
         local scheduler = Scheduler.new()
         local near, far = 0, 0
-        scheduler:register({ position = Vector3.one, interval = 0.1 }, function(_, band)
+        scheduler:register({
+            position = Vector3.one,
+            interval = 0.1,
+        }, function(_, band)
             t.expect.equal(band, "Near")
             near += 1
         end)
-        scheduler:register({ position = Vector3.new(2000, 0, 0), interval = 0.1 }, function(_, band)
+        scheduler:register({
+            position = Vector3.new(2000, 0, 0),
+            interval = 0.1,
+        }, function(_, band)
             t.expect.equal(band, "Far")
             far += 1
         end)
@@ -27,7 +33,9 @@ return function(t)
     t.test("defers work when the budget is already spent", function()
         local scheduler = Scheduler.new()
         local ran = false
-        scheduler:register({ position = Vector3.zero }, function()
+        scheduler:register({
+            position = Vector3.zero,
+        }, function()
             ran = true
         end)
         scheduler:step(0.02, Vector3.zero, 2, 0, noTimeCost)
@@ -41,7 +49,9 @@ return function(t)
         local scheduler = Scheduler.new()
         local count = 0
         local cancel
-        cancel = scheduler:register({ position = Vector3.zero }, function()
+        cancel = scheduler:register({
+            position = Vector3.zero,
+        }, function()
             count += 1
             cancel()
         end)
