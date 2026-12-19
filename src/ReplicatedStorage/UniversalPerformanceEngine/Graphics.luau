@@ -133,9 +133,11 @@ end
 
 function Graphics:_record(instance, created, parent)
     local record = self.byInstance[instance]
+
     if record then
         return record
     end
+
     record = {
         instance = instance,
         parent = parent or instance.Parent,
@@ -148,17 +150,21 @@ function Graphics:_record(instance, created, parent)
     }
     self.byInstance[instance] = record
     table.insert(self.records, record)
+
     return record
 end
 
 function Graphics:_ensure(parent, className, name)
     local existing = parent:FindFirstChild(name)
+
     if existing then
         return if existing:IsA(className) then self:_record(existing, false, parent) else nil
     end
+
     local created = Instance.new(className)
     created.Name = name
     created.Parent = parent
+
     return self:_record(created, true, parent)
 end
 
@@ -166,15 +172,20 @@ function Graphics:_target(record, property, value)
     if record.conflicted[property] then
         return
     end
+
     if record.original[property] == nil then
         local ok, current = pcall(readProperty, record.instance, property)
+
         if not ok then
             record.conflicted[property] = true
             self.errors += 1
+
             return
         end
+
         record.original[property] = current
     end
+
     record.target[property] = value
 end
 
@@ -182,23 +193,32 @@ function Graphics:_write(record, property, value)
     if record.conflicted[property] then
         return
     end
+
     local instance = record.instance
     local okRead, current = pcall(readProperty, instance, property)
+
     if not okRead then
         record.conflicted[property] = true
         self.errors += 1
+
         return
     end
+
     if record.last[property] ~= nil and current ~= record.last[property] then
         record.conflicted[property] = true
+
         return
     end
+
     local okWrite = pcall(writeProperty, instance, property, value)
+
     if not okWrite then
         record.conflicted[property] = true
         self.errors += 1
+
         return
     end
+
     local okApplied, applied = pcall(readProperty, instance, property)
     record.last[property] = if okApplied then applied else value
 end
@@ -214,6 +234,7 @@ function Graphics:_applyProfile()
     self:_target(lightingRecord, "GlobalShadows", true)
 
     local atmosphere = self:_ensure(Lighting, "Atmosphere", "UPE_Atmosphere")
+
     if atmosphere then
         self:_target(atmosphere, "Density", profile.atmosphereDensity)
         self:_target(atmosphere, "Haze", profile.atmosphereHaze)
@@ -224,6 +245,7 @@ function Graphics:_applyProfile()
 
     local terrain = Workspace:FindFirstChildOfClass("Terrain")
     local clouds = terrain and self:_ensure(terrain, "Clouds", "UPE_Clouds")
+
     if clouds then
         self:_target(clouds, "Enabled", self.profile ~= "Performance")
         self:_target(clouds, "Cover", profile.cloudCover)
@@ -232,6 +254,7 @@ function Graphics:_applyProfile()
     end
 
     local bloom = self:_ensure(Lighting, "BloomEffect", "UPE_Bloom")
+
     if bloom then
         self:_target(bloom, "Enabled", profile.bloom)
         self:_target(bloom, "Intensity", profile.bloomIntensity)
@@ -240,6 +263,7 @@ function Graphics:_applyProfile()
     end
 
     local colorCorrection = self:_ensure(Lighting, "ColorCorrectionEffect", "UPE_ColorCorrection")
+
     if colorCorrection then
         self:_target(colorCorrection, "Enabled", profile.colorCorrection)
         self:_target(colorCorrection, "Brightness", 0)
@@ -249,6 +273,7 @@ function Graphics:_applyProfile()
     end
 
     local depthOfField = self:_ensure(Lighting, "DepthOfFieldEffect", "UPE_DepthOfField")
+
     if depthOfField then
         self:_target(depthOfField, "Enabled", profile.depthOfField)
         self:_target(depthOfField, "FarIntensity", if profile.depthOfField then 0.12 else 0)
@@ -258,6 +283,7 @@ function Graphics:_applyProfile()
 
     for _, instance in CollectionService:GetTagged("UPE_RealisticMaterial") do
         local tint = instance:GetAttribute("UPE_ColorTint")
+
         if typeof(tint) == "Color3" and (instance:IsA("SurfaceAppearance") or instance:IsA("BasePart")) then
             local record = self:_record(instance, false)
             record.immediate.Color = true
@@ -271,6 +297,7 @@ function Graphics:setProfile(profile)
     if self.profile == profile then
         return
     end
+
     self.profile = profile
     if self.enabled then
         self:_applyProfile()
@@ -282,6 +309,7 @@ function Graphics:setEnabled(enabled)
     if self.enabled == enabled then
         return
     end
+
     self.enabled = enabled
     if enabled then
         self:_applyProfile()
@@ -299,27 +327,35 @@ function Graphics:step(deltaTime, camera)
     if not self.enabled then
         return
     end
+
     local alpha = 1 - math.exp(-math.clamp(deltaTime, 0, 0.25) * 8)
     local lightingRecord = self.byInstance[Lighting]
+
     if self.timeCycle and lightingRecord then
         local currentClock = Lighting.ClockTime
         self:_target(lightingRecord, "ClockTime", (currentClock + deltaTime * self.timeCycleSpeed) % 24)
     end
+
     local depthOfField = self.byInstance[Lighting:FindFirstChild("UPE_DepthOfField")]
+
     if depthOfField and camera then
         self:_target(depthOfField, "FocusDistance", math.max(0.1, (camera.Focus.Position - camera.CFrame.Position).Magnitude))
     end
+
     for _, record in self.records do
         if record.instance.Parent then
             for property, target in record.target do
                 local ok, current = pcall(readProperty, record.instance, property)
+
                 if ok then
                     local value = target
+
                     if type(current) == "number" and type(target) == "number" then
                         value = lerpNumber(current, target, alpha)
                     elseif typeof(current) == "Color3" and typeof(target) == "Color3" and not record.immediate[property] then
                         value = current:Lerp(target, alpha)
                     end
+
                     self:_write(record, property, value)
                 end
             end
@@ -330,18 +366,22 @@ end
 function Graphics:restore()
     for _, record in self.records do
         local instance = record.instance
+
         for property, original in record.original do
             if not record.conflicted[property] then
                 local ok, current = pcall(readProperty, instance, property)
+
                 if ok and current == record.last[property] then
                     pcall(writeProperty, instance, property, original)
                 end
             end
         end
+
         if record.created and instance.Parent == record.parent then
             instance:Destroy()
         end
     end
+
     table.clear(self.records)
     table.clear(self.byInstance)
 end

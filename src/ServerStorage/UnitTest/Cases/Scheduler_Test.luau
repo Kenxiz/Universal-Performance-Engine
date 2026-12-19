@@ -16,6 +16,7 @@ return function(t)
             t.expect.equal(band, "Near")
             near += 1
         end)
+
         scheduler:register({
             position = Vector3.new(2000, 0, 0),
             interval = 0.1,
@@ -23,9 +24,11 @@ return function(t)
             t.expect.equal(band, "Far")
             far += 1
         end)
+
         for _ = 1, 50 do
             scheduler:step(0.05, Vector3.zero, 2, 1, noTimeCost)
         end
+
         t.expect.truthy(near >= 18 and far >= 3 and near > far * 3)
     end)
 
@@ -38,6 +41,7 @@ return function(t)
         }, function()
             ran = true
         end)
+
         scheduler:step(0.02, Vector3.zero, 2, 0, noTimeCost)
         t.expect.equal(ran, false)
         scheduler:step(0.02, Vector3.zero, 2, 1, noTimeCost)
@@ -55,6 +59,7 @@ return function(t)
             count += 1
             cancel()
         end)
+
         scheduler:step(0.1, Vector3.zero, 2, 1, noTimeCost)
         cancel()
         scheduler:step(5, Vector3.zero, 2, 1, noTimeCost)

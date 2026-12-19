@@ -39,9 +39,14 @@ Config.Profiles = table.freeze({
 Config.Tiers = table.freeze({ "Performance", "Balanced", "Fidelity" })
 
 function Config.mode(value)
-    if value == "Adaptive" or value == "Off" then
+    if value == "Adaptive" then
+        return "Automatic"
+    end
+
+    if value == "Automatic" or value == "Advanced" or value == "Off" then
         return value
     end
+
     return "Monitor"
 end
 
@@ -49,6 +54,7 @@ function Config.preference(value)
     if value == "Auto" or Config.Profiles[value] then
         return value
     end
+
     return "Auto"
 end
 
@@ -56,6 +62,7 @@ function Config.number(value, default, minimum, maximum)
     if type(value) ~= "number" or value ~= value or math.abs(value) == math.huge then
         return default
     end
+
     return math.clamp(value, minimum, maximum)
 end
 

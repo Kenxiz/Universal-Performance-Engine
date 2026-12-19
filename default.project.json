@@ -15,9 +15,12 @@
           "PlayerPanel": false,
           "Profile": "Auto",
           "StudioPanel": true,
-          "Version": "3.0.0"
+          "Version": "4.0.0"
         },
-        "$path": "src/ReplicatedStorage/UniversalPerformanceEngine"
+        "$path": "src/ReplicatedStorage/UniversalPerformanceEngine",
+        "Classification": {
+          "$path": "src/ReplicatedStorage/UniversalPerformanceEngine/Classification.luau"
+        }
       },
       "$ignoreUnknownInstances": true
     },
@@ -28,6 +31,9 @@
     },
     "ServerStorage": {
       "$className": "ServerStorage",
+      "StudioWorkflow": {
+        "$path": "src/ServerStorage/StudioWorkflow.luau"
+      },
       "UnitTest": {
         "$path": "src/ServerStorage/UnitTest"
       },

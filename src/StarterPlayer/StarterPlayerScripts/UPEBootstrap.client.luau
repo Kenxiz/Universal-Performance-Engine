@@ -12,13 +12,16 @@ local diagnostics
 if studio then
     local state = Instance.new("BindableFunction")
     state.Name = "UPE_StudioDiagnostics"
+
     local lastResult, phase, running = nil, "Ready", false
     local closeFixture
+
     diagnostics = {
         start = function(options)
             if running or closeFixture then
                 return false
             end
+
             running, lastResult, phase = true, nil, "Starting"
             task.delay(0.25, function()
                 local ok, result = pcall(function()
@@ -26,9 +29,11 @@ if studio then
                         phase = ("%s window %d of %d"):format(variant, i, total)
                     end)
                 end)
+
                 lastResult = if ok then result else { error = tostring(result) }
                 phase, running = if ok then "Complete" else "Failed", false
             end)
+
             return true
         end,
         read = function()
@@ -66,33 +71,42 @@ if studio then
                 local ok, result = pcall(function()
                     return require(packageFolder.Benchmark).openProfilerFixture(controller, value)
                 end)
+
                 if ok then
                     closeFixture, phase = result, "Profiler fixture ready"
                 else
                     phase = tostring(result)
                 end
+
                 running = false
             end)
+
             return true
         elseif action == "closeProfilerFixture" and closeFixture then
             local close = closeFixture
+
             closeFixture = nil
             task.delay(0.25, close)
             phase = "Ready"
+
             return true
         elseif action == "settings" and not running then
             controller:SetMode(value)
             controller:SetProfile(extra)
+
             return true
         elseif action == "graphics" and not running then
             controller:SetGraphicsProfile(extra or "Balanced")
             controller:SetGraphicsEnabled(value == true)
+
             return true
         elseif action == "graphicsSnapshot" then
             return controller:GetGraphicsSnapshot()
         end
+
         return nil
     end
+
     state.Parent = playerGui
 end
 

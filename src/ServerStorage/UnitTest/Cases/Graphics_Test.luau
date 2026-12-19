@@ -10,9 +10,12 @@ local function clearUpeInstances()
             instance:Destroy()
         end
     end
+
     local terrain = workspace:FindFirstChildOfClass("Terrain")
+
     if terrain then
         local clouds = terrain:FindFirstChild("UPE_Clouds")
+
         if clouds then
             clouds:Destroy()
         end
@@ -24,6 +27,7 @@ return function(t)
     t.test("starts disabled with a valid profile", function()
         local graphics = Graphics.new()
         local snapshot = graphics:getSnapshot()
+
         t.expect.equal(snapshot.enabled, false)
         t.expect.equal(snapshot.profile, "Balanced")
     end)
@@ -31,6 +35,7 @@ return function(t)
     -- Every documented graphics profile is selectable through the public controller API.
     t.test("accepts every graphics profile", function()
         local graphics = Graphics.new()
+
         for _, profile in profileNames do
             graphics:setProfile(profile)
             t.expect.equal(graphics:getSnapshot().profile, profile)
@@ -42,15 +47,19 @@ return function(t)
         clearUpeInstances()
         local graphics = Graphics.new()
         local originalBrightness = Lighting.Brightness
+
         graphics:setProfile("Ultra")
         graphics:setEnabled(true)
         for _ = 1, 20 do
             graphics:step(0.25, nil)
         end
+
         t.expect.equal(graphics:getSnapshot().enabled, true)
         t.expect.near(Lighting.Brightness, 2.1, 0.01)
+
         graphics:setEnabled(false)
         t.expect.near(Lighting.Brightness, originalBrightness, 0.001)
+
         clearUpeInstances()
     end)
 
@@ -58,11 +67,14 @@ return function(t)
     t.test("preserves an external lighting write", function()
         clearUpeInstances()
         local graphics = Graphics.new()
+
         graphics:setEnabled(true)
         graphics:step(1, nil)
         Lighting.Brightness = 9
         graphics:setEnabled(false)
+
         t.expect.equal(Lighting.Brightness, 9)
+
         Lighting.Brightness = 2
         clearUpeInstances()
     end)
@@ -76,11 +88,14 @@ return function(t)
         meshPart.Parent = workspace
         CollectionService:AddTag(surfaceAppearance, "UPE_RealisticMaterial")
         local graphics = Graphics.new()
+
         graphics:setEnabled(true)
         graphics:step(1, nil)
         t.expect.equal(surfaceAppearance.Color, Color3.fromRGB(180, 200, 220))
+
         graphics:setEnabled(false)
         t.expect.equal(surfaceAppearance.Color, Color3.new(1, 1, 1))
+
         CollectionService:RemoveTag(surfaceAppearance, "UPE_RealisticMaterial")
         meshPart:Destroy()
     end)

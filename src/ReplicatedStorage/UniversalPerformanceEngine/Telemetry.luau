@@ -16,8 +16,10 @@ function Telemetry:push(seconds)
     if seconds <= 0 or seconds ~= seconds or seconds == math.huge then
         return
     end
+
     local milliseconds = seconds * 1000
     local cursor = self.cursor % self.capacity + 1
+
     self.sum += milliseconds - (self.frames[cursor] or 0)
     self.frames[cursor] = milliseconds
     self.count = math.min(self.count + 1, self.capacity)

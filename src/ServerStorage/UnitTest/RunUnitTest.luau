@@ -22,7 +22,9 @@ end
 
 function expect.throws(callback)
     local ok, detail = pcall(callback)
+
     assert(not ok, "expected the callback to throw")
+
     return detail
 end
 
@@ -30,19 +32,23 @@ local function deepEqual(actual, expected)
     if actual == expected then
         return true
     end
+
     if type(actual) ~= "table" or type(expected) ~= "table" then
         return false
     end
+
     for key, value in actual do
         if not deepEqual(value, expected[key]) then
             return false
         end
     end
+
     for key in expected do
         if actual[key] == nil then
             return false
         end
     end
+
     return true
 end
 
@@ -56,16 +62,22 @@ local function runOne(callback, timeout)
         ok, detail = xpcall(callback, debug.traceback)
         done = true
     end)
+
     local started = os.clock()
     local deadline = started + timeout
+
     while not done and os.clock() < deadline do
         task.wait()
     end
+
     local elapsed = os.clock() - started
+
     if not done then
         task.cancel(thread)
+
         return false, "test timed out", elapsed
     end
+
     return ok, detail, elapsed
 end
 
@@ -76,9 +88,11 @@ return function(filter, timeout)
         failed = 0,
     }
     local started = os.clock()
+
     for _, caseModule in script.Parent.Cases:GetChildren() do
         if caseModule:IsA("ModuleScript") and (not filter or caseModule.Name:find(filter, 1, true)) then
             local okRequire, caseFunction = pcall(require, caseModule)
+
             if not okRequire or type(caseFunction) ~= "function" then
                 totals.run += 1
                 totals.failed += 1
@@ -87,6 +101,7 @@ return function(filter, timeout)
                 local function case(name, callback)
                     totals.run += 1
                     local ok, detail, elapsed = runOne(callback, timeout or 5)
+
                     if ok then
                         totals.passed += 1
                         print(("[PASS] %s > %s (%.3fs)"):format(caseModule.Name, name, elapsed))
@@ -95,7 +110,9 @@ return function(filter, timeout)
                         warn(("[FAIL] %s > %s (%.3fs) | %s"):format(caseModule.Name, name, elapsed, tostring(detail)))
                     end
                 end
+
                 local okRun, runDetail = pcall(caseFunction, { test = case, expect = expect })
+
                 if not okRun then
                     totals.run += 1
                     totals.failed += 1
@@ -104,6 +121,7 @@ return function(filter, timeout)
             end
         end
     end
+
     totals.seconds = os.clock() - started
     print(("[SUMMARY] %d run, %d passed, %d failed, %.3fs"):format(totals.run, totals.passed, totals.failed, totals.seconds))
 

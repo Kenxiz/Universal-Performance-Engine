@@ -5,6 +5,7 @@ local DeviceCapabilities = {}
 
 local function read(getter)
     local ok, value = pcall(getter)
+
     return if ok then value else nil
 end
 

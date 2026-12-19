@@ -20,12 +20,14 @@ return function(t)
     -- Teleports never extrapolate the old motion vector.
     t.test("drops prediction on a camera jump", function()
         local current = Vector3.new(150, 0, 0)
+
         t.expect.equal(View.predictedPosition(current, Vector3.zero, 0.016), current)
     end)
 
     -- Continuous motion receives bounded look-ahead.
     t.test("caps look-ahead during fast continuous motion", function()
         local current = Vector3.new(60, 0, 0)
+
         t.expect.equal(View.predictedPosition(current, Vector3.zero, 0.016), Vector3.new(96, 0, 0))
     end)
 end

@@ -15,11 +15,15 @@ function Audit:_native(instance, property)
     if self.unavailable[property] then
         return nil
     end
+
     local ok, value = pcall(readProperty, instance, property)
+
     if ok then
         return value
     end
+
     self.unavailable[property] = true
+
     return nil
 end
 
@@ -82,19 +86,24 @@ function Audit:step(deadline)
         if self.done or os.clock() >= deadline then
             break
         end
+
         local depth = #self.frames
         local frame = self.frames[depth]
+
         if not frame or self.visited >= self.limit then
             self.done = true
             self.capped = frame ~= nil
             table.clear(self.frames)
             break
         end
+
         local instance = frame.items[frame.cursor]
+
         if not instance then
             self.frames[depth] = nil
             continue
         end
+
         -- Release references to siblings as soon as they are visited.
         frame.items[frame.cursor] = nil
         frame.cursor += 1
@@ -112,13 +121,16 @@ function Audit:step(deadline)
         elseif instance:IsA("Terrain") then
             self.terrains += 1
         end
+
         if instance:IsA("MeshPart") then
             if self:_native(instance, "RenderFidelity") == Enum.RenderFidelity.Precise then
                 self.preciseMeshes += 1
             end
+
             local name = instance.Name
             local id = self:_native(instance, "MeshId")
             local record = self.meshNames[name]
+
             if id and record and not record.mismatch and record.id ~= id then
                 record.mismatch = true
                 self.meshCandidates += 1
@@ -130,6 +142,7 @@ function Audit:step(deadline)
             end
         elseif instance:IsA("Model") then
             local lod = self:_native(instance, "LevelOfDetail")
+
             if lod and lod ~= Enum.ModelLevelOfDetail.Automatic then
                 self.streamingModels += 1
             end
@@ -141,14 +154,18 @@ function Audit:step(deadline)
         elseif instance:IsA("Light") and instance.Shadows and instance.Enabled then
             self.shadowLights += 1
         end
+
         if CollectionService:HasTag(instance, Config.Tag) then
             self.optedIn += 1
         end
+
         local children = instance:GetChildren()
+
         if #children > 0 then
             self.frames[depth + 1] = { items = children, cursor = 1 }
         end
     end
+
     return self.done
 end
 
@@ -157,24 +174,31 @@ function Audit:report()
     local streaming = self:_native(workspace, "StreamingEnabled")
     local minRadius = self:_native(workspace, "StreamingMinRadius")
     local targetRadius = self:_native(workspace, "StreamingTargetRadius")
+
     if streaming == false then
         table.insert(recommendations, "Evaluate instance streaming on a duplicate place with spawn, teleport, and persistent-model tests.")
     end
+
     if self.preciseMeshes > 0 then
         table.insert(recommendations, "Review Precise mesh render fidelity on distant or incidental assets.")
     end
+
     if self.meshCandidates > 0 then
         table.insert(recommendations, "Compare same-name meshes with different IDs before consolidating assets for native instancing.")
     end
+
     if self.emitters > 0 or self.shadowLights > 0 then
         table.insert(recommendations, "Profile particle passes and shadow-casting lights. Tag only approved decorative effects.")
     end
+
     if self.meshParts > 0 and self.surfaceAppearances == 0 then
         table.insert(recommendations, "Review high-value MeshParts for authored SurfaceAppearance PBR maps before adding runtime visual effects.")
     end
+
     if self.materialVariants > 0 then
         table.insert(recommendations, "Compare MaterialVariant reuse across nearby assets to reduce material variation without changing geometry.")
     end
+
     if streaming and (self.classes.Model or 0) > 0 then
         table.insert(recommendations, "Evaluate authored SLIM on suitable background models and validate the streamed transition.")
     end

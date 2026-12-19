@@ -24,8 +24,10 @@ function View.sphereInFrustum(view, center, radius)
     if not view.usable then
         return true
     end
+
     local point = view.cframe:PointToObjectSpace(center)
     local depth = -point.Z
+
     return depth >= -radius and math.abs(point.X) <= depth * view.x + radius * view.xRadius and math.abs(point.Y) <= depth * view.y + radius * view.yRadius
 end
 
@@ -33,11 +35,14 @@ function View.predictedPosition(current, previous, elapsed)
     if elapsed <= 0.002 or elapsed > 0.25 then
         return current
     end
+
     local change = current - previous
     local distance = change.Magnitude
+
     if distance < 0.01 or distance > 72 then
         return current
     end
+
     return current + change / distance * math.min(distance * 0.16 / elapsed, 36)
 end
 

@@ -12,12 +12,16 @@ end
 
 function Quality:update(sample, targetFPS, elapsed)
     local target = 1000 / targetFPS
+
     self.cooldown = math.max(0, self.cooldown - elapsed)
+
     if elapsed > 2.5 or sample.count < 20 then
         self.fast = 0
         self.slow = 0
+
         return self.tier
     end
+
     if sample.p95 > target * 1.26 and sample.mean > target * 1.07 then
         self.slow += elapsed
         self.fast = 0
@@ -28,6 +32,7 @@ function Quality:update(sample, targetFPS, elapsed)
         self.fast = 0
         self.slow = 0
     end
+
     if self.cooldown == 0 then
         if self.slow >= 2.5 and self.tier > 1 then
             self.tier -= 1
@@ -39,6 +44,7 @@ function Quality:update(sample, targetFPS, elapsed)
             self.cooldown = 10
         end
     end
+
     return self.tier
 end
 
