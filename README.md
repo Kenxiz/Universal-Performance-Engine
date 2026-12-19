@@ -181,13 +181,6 @@ Explicit Performance mode was verified to optimize all 24 eligible benchmark emi
 
 The repeated environment tests did not establish a consistent FPS improvement. Some measurements varied significantly between benchmark runs, so those results were considered inconclusive rather than successful performance gains.
 
-## Development
-UPE is developed in Luau using VS Code, Rojo, and Roblox Studio.
-
-The source project includes automated tests, coding standards, and development tools. Runtime code follows the formatting rules in `CODE_STYLE.md`.
-
-The repository also contains the dashboard asset and Studio workflow source for developers working directly with UPE.
-
 ## Limitations
 UPE isn't a replacement for proper asset optimization, efficient gameplay scripts, physics management, or server-side networking.
 
